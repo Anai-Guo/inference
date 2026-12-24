@@ -66,10 +66,14 @@ def process_latex_formulas(text: str, output_format: str = "markdown") -> str:
             flags=re.DOTALL,
         )
 
-        # Convert \begin{align} ... \end{align} to $$ ... $$
+        # Convert \begin{align} ... \end{align} to $$ ... $$. The rows keep their
+        # "&" marks, which are only valid inside an alignment environment.
         processed_text = re.sub(
             r"\\begin\{align\*?\}(.*?)\\end\{align\*?\}",
-            lambda m: f"\n$$\n{m.group(1).strip()}\n$$\n",
+            lambda m: (
+                "\n$$\n\\begin{aligned}\n"
+                f"{m.group(1).strip()}\n\\end{{aligned}}\n$$\n"
+            ),
             processed_text,
             flags=re.DOTALL,
         )
